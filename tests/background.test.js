@@ -5,7 +5,7 @@ const { load, read } = require("./load.js");
 const settle = () => new Promise((r) => setTimeout(r, 20));
 
 function start({ tabs, local = {}, dogAnswers = true }) {
-  const events = {}, sent = [], created = [];
+  const events = {}, sent = [], created = [], timers = [], badge = {};
   const store = { local: { learning: true, blacklist: ["blocked.test"], ...local }, session: {} };
   const event = (name) => ({ addListener: (f) => (events[name] ??= []).push(f) });
   const area = (name) => ({
@@ -39,14 +39,17 @@ function start({ tabs, local = {}, dogAnswers = true }) {
     },
     windows: { get: async () => ({ width: 1200 }), getAll: async () => [{}], onRemoved: event("windowRemoved"), onCreated: event("windowCreated") },
     alarms: { create() {}, clearAll: async () => {}, onAlarm: event("alarm") },
-    action: { setBadgeText() {}, setBadgeBackgroundColor() {} },
+    action: { setBadgeText({ text }) { badge.text = text; }, setBadgeBackgroundColor() {} },
     offscreen: { hasDocument: async () => true, closeDocument: async () => {} },
     scripting: { executeScript: async () => {} },
   };
-  // Die 6-Sekunden-Sicherung würde den Testlauf nur aufhalten.
-  load(["src/rules.js", "src/background.js"], { chrome, importScripts() {}, setTimeout: () => 0 });
+  // Sicherungs-Timer werden nur notiert, damit der Testlauf nicht wartet.
+  load(["src/rules.js", "src/i18n.js", "src/background.js"], {
+    chrome, importScripts() {}, navigator: { language: "de" }, setTimeout: (_f, ms) => timers.push(ms),
+  });
   const fire = async (name, ...args) => { for (const f of events[name]) f(...args); await settle(); };
-  return { tabs, store, sent, created, fire };
+  const ask = async (msg) => { let answer; await fire("message", msg, {}, (a) => { answer = a; }); return answer; };
+  return { tabs, store, sent, created, timers, badge, fire, ask };
 }
 const tab = (id, url, active = false) => ({ id, index: id - 1, windowId: 1, url, active, pinned: false, status: "complete" });
 
@@ -100,4 +103,30 @@ test("Timer-Ende schaltet den Lernmodus aus", async () => {
   await b.fire("alarm", { name: "end" });
   assert.equal(b.store.local.learning, false);
   assert.ok(b.store.local.finished >= now);
+});
+
+test("mehrere gesperrte Tabs: jeder weitere bekommt mehr Zeit, alle werden gezählt", async () => {
+  const b = start({ tabs: [tab(1, "https://lernen.test/", true), ...[2, 3, 4].map((id) => tab(id, "https://blocked.test/"))] });
+  for (const id of [2, 3, 4]) await b.fire("updated", id, { status: "complete" });
+  assert.ok(b.timers[0] < b.timers[1] && b.timers[1] < b.timers[2]);
+  await Promise.all([2, 3, 4].map((targetId) => b.fire("message", { type: "close", targetId }, {}, () => {})));
+  assert.equal(b.tabs.length, 1);
+  assert.equal(b.store.local.caught, 3);
+});
+
+test("der Hund erfährt, wo der Tab gerade liegt und ob er noch offen ist", async () => {
+  const b = start({ tabs: [tab(1, "https://lernen.test/", true), tab(2, "https://blocked.test/")] });
+  await b.fire("updated", 2, { status: "complete" });
+  assert.ok((await b.ask({ type: "aim", targetId: 2 })).tabX > 0);
+  await b.fire("message", { type: "close", targetId: 2 }, {}, () => {});
+  assert.equal(await b.ask({ type: "aim", targetId: 2 }), null);
+});
+
+test("Symbol zeigt AN oder ON je nach Sprache", async () => {
+  const b = start({ tabs: [], local: { lang: "en" } });
+  await b.fire("changed", { lang: { newValue: "en" } }, "local");
+  assert.equal(b.badge.text, "ON");
+  b.store.local.lang = "de";
+  await b.fire("changed", { lang: { newValue: "de" } }, "local");
+  assert.equal(b.badge.text, "AN");
 });

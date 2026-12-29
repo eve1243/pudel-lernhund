@@ -21,6 +21,10 @@ test("Deutsch und Englisch haben dieselben Texte, und jeder benutzte Text existi
   }
 });
 
+test("der Hund startet, bevor die Seite fertig geladen ist", () => {
+  assert.equal(JSON.parse(read("manifest.json")).content_scripts[0].run_at, "document_start");
+});
+
 test("Restzeit auf dem Laptop", () => {
   const formatTime = load(["src/dog/drawing.js", "src/dog/animation.js"])("Poodle.formatTime");
   assert.deepEqual([1_500_000, 61_000, 59_001, 0, -5].map(formatTime), ["25:00", "1:01", "1:00", "0:00", "0:00"]);

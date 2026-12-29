@@ -21,12 +21,12 @@ function isBlocked(url, list) {
   let u;
   try { u = new URL(url); } catch { return false; }
   if (!/^https?:$/.test(u.protocol)) return false;
-  const host = u.hostname.replace(/^www\./, "");
+  const host = u.hostname.replace(/^www\./, ""), pathname = u.pathname.toLowerCase();
   return list.some((entry) => {
-    const [domain, ...rest] = entry.split("/");
+    const [domain, ...rest] = entry.toLowerCase().split("/");
     if (host !== domain && !host.endsWith("." + domain)) return false;
     const path = "/" + rest.join("/");
-    return path === "/" || u.pathname === path || u.pathname.startsWith(path + "/");
+    return path === "/" || pathname === path || pathname.startsWith(path + "/");
   });
 }
 

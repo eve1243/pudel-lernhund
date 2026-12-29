@@ -1,6 +1,7 @@
 const TEXT = {
   de: {
     name: "Pudel-Lernhund",
+    badge: "AN",
     learning: "Lernmodus",
     minutes: "Lernzeit in Minuten",
     blocked: "Gesperrte Seiten",
@@ -20,6 +21,7 @@ const TEXT = {
   },
   en: {
     name: "Study Poodle",
+    badge: "ON",
     learning: "Study mode",
     minutes: "Study time in minutes",
     blocked: "Blocked sites",

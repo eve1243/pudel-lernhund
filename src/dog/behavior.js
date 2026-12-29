@@ -8,27 +8,52 @@
   const send = (m) => { if (alive()) return chrome.runtime.sendMessage(m).catch(() => null); };
   const phase = (p) => { host.dataset.phase = p; };
 
-  function aim(tabX, zoom = 1) {
+  function targetFor(tabX, zoom = 1) {
     // Opera hat links eine Seitenleiste; sie wird aus der Fensterbreite herausgerechnet.
     const sidebar = Math.max(0, outerWidth - innerWidth * zoom);
-    const x = clamp((tabX - sidebar) / zoom, 24, innerWidth - 24), o = origin();
-    S.target = { x: x - o.x, y: 20 - o.y };
-    S.side = x < o.x + W / 2 ? "left" : "right";
+    const o = origin();
+    return { x: clamp((tabX - sidebar) / zoom, 24, innerWidth - 24) - o.x, y: 20 - o.y };
+  }
+  function aim(tabX, zoom) {
+    S.target = targetFor(tabX, zoom);
+    S.side = S.target.x < W / 2 ? "left" : "right";
   }
 
-  async function catchTab(m) {
+  // Gehen mehrere gesperrte Tabs auf, schließt der Hund alle und schüttelt danach einmal den Kopf.
+  const catches = [];
+  async function catchTabs() {
+    let reaching = false;
+    while (catches.length) {
+      // Der eigene Tab kommt zuletzt, denn mit ihm verschwindet dieser Hund.
+      const other = catches.findIndex((c) => !c.self);
+      const [m] = catches.splice(Math.max(0, other), 1);
+      const spot = await send({ type: "aim", targetId: m.targetId });
+      if (!spot) continue; // Der Tab ist schon zu.
+      if (reaching) await moveTo(targetFor(spot.tabX, m.zoom));
+      else await reachFor(spot.tabX, m);
+      reaching = true;
+      await tween(130, (t) => { S.press = t; });
+      send({ type: "close", targetId: m.targetId });
+      await tween(160, (t) => { S.press = 1 - t; });
+      await wait(150);
+    }
+    if (reaching) await scold();
+  }
+
+  async function reachFor(tabX, m) {
     S.busy = true; updateVisible();
     S.mouse = S.mouse || m.mouse || { x: innerWidth / 2, y: 0 };
-    aim(m.tabX, m.zoom);
+    aim(tabX, m.zoom);
     phase("maus"); S.look = "mouse"; S.typing = 0;
     await wait(900);
     phase("greifen"); S.look = "tab";
     await tween(700, (t) => { S.reach = t; }, easeOutBack);
-    await tween(130, (t) => { S.press = t; });
-    send({ type: "close", targetId: m.targetId });
-    await tween(160, (t) => { S.press = 1 - t; });
-    await wait(150);
-    await scold();
+  }
+
+  // Die ausgestreckte Pfote wandert direkt zum nächsten Tab.
+  async function moveTo(to) {
+    const from = S.target;
+    await tween(350, (t) => { S.target = { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t }; });
   }
 
   async function scold() {
@@ -77,7 +102,7 @@
 
   let queue = Promise.resolve();
   function handle(m) {
-    if (m?.type === "catch") queue = queue.then(() => catchTab(m));
+    if (m?.type === "catch") { catches.push(m); queue = queue.then(catchTabs); }
     if (m?.type === "bark") queue = queue.then(bark);
     if (m?.type === "aftermath") queue = queue.then(() => aftermath(m));
   }

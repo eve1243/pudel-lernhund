@@ -1,7 +1,9 @@
-importScripts("rules.js");
+importScripts("rules.js", "i18n.js");
 
 // Schließt den Tab auch dann, wenn der Hund nicht antwortet.
 const FALLBACK_MS = 6000;
+// So viel länger darf jeder weitere Tab warten, wenn mehrere auf einmal aufgehen.
+const PER_TAB_MS = 2000;
 const inProgress = new Set();
 const DOG_FILES = chrome.runtime.getManifest().content_scripts[0].js;
 
@@ -23,21 +25,37 @@ async function check(tabId) {
   const s = await getSettings();
   if (!s.learning || !isBlocked(tab.url, s.blacklist) || inProgress.has(tabId)) return;
 
+  setTimeout(() => closeTab(tabId), FALLBACK_MS + inProgress.size * PER_TAB_MS);
   inProgress.add(tabId);
-  setTimeout(() => closeTab(tabId), FALLBACK_MS);
   try {
     // Im Hintergrund geöffnet? Dann greift der Hund aus dem sichtbaren Tab.
     const [active] = await chrome.tabs.query({ windowId: tab.windowId, active: true });
     const runner = active || tab;
-    const [tabX, zoom, { mouse }] = await Promise.all([
-      estimateTabX(tab),
+    const [zoom, { mouse }] = await Promise.all([
       chrome.tabs.getZoom(runner.id),
       chrome.storage.session.get("mouse"),
     ]);
-    await chrome.tabs.sendMessage(runner.id, { type: "catch", targetId: tabId, tabX, zoom, mouse });
+    await chrome.tabs.sendMessage(runner.id, { type: "catch", targetId: tabId, self: runner.id === tabId, zoom, mouse });
   } catch {
     closeTab(tabId); // Hier kann kein Hund gezeichnet werden.
   }
+}
+
+// Der Hund fragt kurz vor dem Greifen, denn bis dahin können Tabs verrutscht oder zu sein.
+async function aimAt(tabId) {
+  if (!inProgress.has(tabId)) return null;
+  const tab = await chrome.tabs.get(tabId).catch(() => null);
+  return tab && { tabX: await estimateTabX(tab) };
+}
+
+// Nacheinander zählen, sonst gehen gleichzeitige Treffer verloren.
+let counting = Promise.resolve();
+function countCaught() {
+  counting = counting.then(async () => {
+    const { caught } = await getSettings();
+    await chrome.storage.local.set({ caught: caught + 1 });
+  });
+  return counting;
 }
 
 async function closeTab(tabId) {
@@ -57,7 +75,7 @@ async function closeTab(tabId) {
     await chrome.tabs.create({ windowId: tab.windowId, url: page("back"), active: true });
   }
   await chrome.tabs.remove(tabId).catch(() => {});
-  await chrome.storage.local.set({ caught: s.caught + 1 });
+  await countCaught();
 
   if (!tab.active) return; // Der Hund ist noch da und macht selbst weiter.
   const [next] = await chrome.tabs.query({ windowId: tab.windowId, active: true });
@@ -87,6 +105,10 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
       reply(null);
       check(sender.tab.id);
     })();
+    return true;
+  }
+  if (msg.type === "aim") {
+    aimAt(msg.targetId).then(reply, () => reply(null));
     return true;
   }
   if (msg.type === "close") closeTab(msg.targetId);
@@ -182,14 +204,14 @@ checkReturn();
 
 async function updateBadge() {
   const { learning } = await getSettings();
-  chrome.action.setBadgeText({ text: learning ? "AN" : "" });
+  chrome.action.setBadgeText({ text: learning ? TEXT[await getLang()].badge : "" });
   chrome.action.setBadgeBackgroundColor({ color: "#3f7d4e" });
 }
 chrome.storage.onChanged.addListener(async (changes, area) => {
   if (area !== "local") return;
   if (changes.learning || changes.endsAt) setAlarms();
+  if (changes.learning || changes.lang) updateBadge();
   if (!(changes.learning || changes.blacklist)) return;
-  updateBadge();
   for (const t of await chrome.tabs.query({ active: true })) check(t.id);
 });
 chrome.runtime.onStartup.addListener(() => {

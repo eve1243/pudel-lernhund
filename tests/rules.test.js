@@ -25,6 +25,11 @@ test("Eintrag mit Pfad sperrt nur diesen Bereich", () => {
   assert.equal(isBlocked("https://www.reddit.com/r/learn", list), false);
 });
 
+test("Groß- und Kleinschreibung ist egal", () => {
+  assert.equal(isBlocked("https://www.reddit.com/r/Memes/top", ["reddit.com/r/memes"]), true);
+  assert.equal(isBlocked("https://www.reddit.com/r/memes", ["reddit.com/r/Memes"]), true);
+});
+
 test("Eingaben werden zu Einträgen", () => {
   assert.equal(normalizeSite("https://www.twitch.tv/"), "twitch.tv");
   assert.equal(normalizeSite("twitch.tv/directory/"), "twitch.tv/directory");
