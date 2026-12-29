@@ -1,5 +1,6 @@
 {
   "name": "pudel-lernhund",
   "private": true,
+  "license": "MIT",
   "scripts": { "test": "node --test" }
 }

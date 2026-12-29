@@ -82,3 +82,7 @@ docs/             images for this README
 `assets/sounds/bellen.ogg`: ["Barking of a dog"](https://commons.wikimedia.org/wiki/File:Barking_of_a_dog.ogg) by Amada44,
 licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), file unchanged.
 The extension generates the signal chimes itself.
+
+## License
+
+Code and drawings are under the [MIT License](LICENSE). The bark has its own license, see [Sound](#sound).

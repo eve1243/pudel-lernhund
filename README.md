@@ -82,3 +82,7 @@ docs/             Bilder für diese README
 `assets/sounds/bellen.ogg`: [„Barking of a dog“](https://commons.wikimedia.org/wiki/File:Barking_of_a_dog.ogg) von Amada44,
 Lizenz [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), Datei unverändert.
 Die Signaltöne berechnet die Erweiterung selbst.
+
+## Lizenz
+
+Code und Zeichnungen stehen unter der [MIT-Lizenz](LICENSE). Das Bellen hat eine eigene Lizenz, siehe [Ton](#ton).
