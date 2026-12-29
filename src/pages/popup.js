@@ -1,5 +1,6 @@
 const $ = (id) => document.getElementById(id);
 
+const NUMBERS = ["minutes", "breakMinutes", "rounds"];
 let t = TEXT.en;
 async function render() {
   const s = await chrome.storage.local.get(DEFAULTS);
@@ -7,8 +8,12 @@ async function render() {
   t = translate(lang);
   $("lang").value = lang;
   $("learning").checked = s.learning;
-  $("minutes").value = s.minutes;
-  $("minutes").disabled = s.learning;
+  for (const id of NUMBERS) {
+    $(id).value = s[id];
+    $(id).disabled = s.learning;
+  }
+  const end = new Date(s.endsAt).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
+  $("status").textContent = s.learning && s.endsAt ? t.status(s, end) : "";
   $("count").textContent = t.count(s.caught);
   $("list").replaceChildren(...s.blacklist.map((site) => {
     const li = document.createElement("li"), b = document.createElement("button");
@@ -21,13 +26,16 @@ async function render() {
   }));
 }
 
-const readMinutes = () => Math.min(600, Math.max(1, Math.round(Number($("minutes").value)) || 25));
-$("minutes").onchange = () => chrome.storage.local.set({ minutes: readMinutes() });
+const readNumber = (id) => {
+  const { min, max, value } = $(id);
+  return Math.min(max, Math.max(min, Math.round(Number(value)) || DEFAULTS[id]));
+};
+for (const id of NUMBERS) $(id).onchange = () => chrome.storage.local.set({ [id]: readNumber(id) });
 $("learning").onchange = (e) => {
-  const now = Date.now(), minutes = readMinutes();
+  const numbers = Object.fromEntries(NUMBERS.map((id) => [id, readNumber(id)]));
   chrome.storage.local.set(e.target.checked
-    ? { learning: true, minutes, endsAt: now + minutes * 60000, lastSeen: now }
-    : { learning: false, endsAt: null });
+    ? { ...numbers, ...startSession(numbers, Date.now()) }
+    : { learning: false, phase: "learn", endsAt: null });
 };
 $("form").onsubmit = async (e) => {
   e.preventDefault();

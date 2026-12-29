@@ -3,6 +3,13 @@ const DEFAULTS = {
   learning: false,
   caught: 0,
   minutes: 25,
+  breakMinutes: 5,
+  rounds: 4,
+  // Laufende Sitzung: phase ist "learn" oder "break", round zählt ab 1.
+  phase: "learn",
+  round: 1,
+  endsAt: null,
+  lastSeen: null,
   blacklist: ["youtube.com", "youtu.be", "instagram.com", "tiktok.com", "netflix.com", "reddit.com"],
 };
 
@@ -44,6 +51,26 @@ function tabCenterX(tab, tabs, windowWidth) {
 
 // ---------- Timer ----------
 const PAUSE_MS = 120000;
+
+const MINUTE = 60000;
+
+// In der Pause ist alles erlaubt.
+const isBlocking = (s) => s.learning && s.phase !== "break";
+
+function startSession({ minutes }, now) {
+  return { learning: true, phase: "learn", round: 1, endsAt: now + minutes * MINUTE, lastSeen: now };
+}
+
+// Was kommt, wenn die Zeit um ist? "signal" sagt, was der Hund meldet.
+function nextPhase({ phase, round, rounds, minutes, breakMinutes }, now) {
+  if (phase === "break") {
+    return { signal: "learn", state: { phase: "learn", round: round + 1, endsAt: now + minutes * MINUTE, lastSeen: now } };
+  }
+  if (round < rounds) {
+    return { signal: "break", state: { phase: "break", endsAt: now + breakMinutes * MINUTE, lastSeen: now } };
+  }
+  return { signal: "done", state: { learning: false, phase: "learn", round: 1, endsAt: null } };
+}
 
 // Was ist beim Weckruf zu tun? "resume": Browser war zu oder Computer im Ruhezustand.
 function timerAction({ learning, endsAt, lastSeen }, now) {

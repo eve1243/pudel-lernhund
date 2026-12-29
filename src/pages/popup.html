@@ -13,13 +13,16 @@ h2{font-size:13px;margin:16px 0 6px}
 form{display:flex;gap:6px}input[type=text]{flex:1;min-width:0;padding:8px;border:1px solid #c9b5a3;border-radius:8px;font:inherit;background:#fff;color:inherit}
 button{font:inherit;border:0;border-radius:8px;padding:8px 10px;background:#6a3d24;color:#fff;cursor:pointer}
 :focus-visible{outline:2px solid #3f7d4e;outline-offset:2px}
-ul{list-style:none;margin:8px 0 0;padding:0;max-height:180px;overflow:auto}
+ul{list-style:none;margin:8px 0 0;padding:0;max-height:140px;overflow:auto}
 li{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #e0d2c4;overflow-wrap:anywhere}
-li button{background:none;color:#8a2f1c;padding:4px 6px}#error{color:#8a2f1c;font-size:12px;margin:4px 0 0}
+li button{background:none;color:#8a2f1c;padding:4px 6px}#status{margin:8px 2px 0;font-size:13px;color:#6a3d24}#status:empty{display:none}#error{color:#8a2f1c;font-size:12px;margin:4px 0 0}
 </style>
 <header><img src="/assets/icons/128.png" alt=""><div><h1 data-t="name"></h1><p id="count"></p></div></header>
 <label class="mode"><span data-t="learning"></span><input type="checkbox" id="learning"></label>
+<p id="status" role="status"></p>
 <label class="time"><span data-t="minutes"></span><input type="number" id="minutes" min="1" max="600"></label>
+<label class="time"><span data-t="breakMinutes"></span><input type="number" id="breakMinutes" min="1" max="120"></label>
+<label class="time"><span data-t="rounds"></span><input type="number" id="rounds" min="1" max="20"></label>
 <h2 data-t="blocked"></h2>
 <form id="form"><input type="text" id="site" data-t-placeholder="placeholder" data-t-label="blockLabel"><button data-t="block"></button></form>
 <p id="error" role="alert"></p>

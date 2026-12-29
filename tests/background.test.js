@@ -4,8 +4,8 @@ const { load, read } = require("./load.js");
 
 const settle = () => new Promise((r) => setTimeout(r, 20));
 
-function start({ tabs, local = {}, dogAnswers = true }) {
-  const events = {}, sent = [], created = [], timers = [], badge = {};
+function start({ tabs, local = {}, dogAnswers = true, windows = [{}] }) {
+  const events = {}, sent = [], created = [], timers = [], badge = {}, notes = [], sounds = [];
   const store = { local: { learning: true, blacklist: ["blocked.test"], ...local }, session: {} };
   const event = (name) => ({ addListener: (f) => (events[name] ??= []).push(f) });
   const area = (name) => ({
@@ -22,7 +22,7 @@ function start({ tabs, local = {}, dogAnswers = true }) {
     runtime: {
       getURL: (p) => "ext://" + p, getManifest: () => JSON.parse(read("manifest.json")),
       onMessage: event("message"), onStartup: event("startup"), onInstalled: event("installed"),
-      sendMessage: async () => true,
+      sendMessage: async (m) => { sounds.push(m.name); return true; },
     },
     storage: { local: area("local"), session: area("session"), onChanged: event("changed") },
     tabs: {
@@ -37,10 +37,11 @@ function start({ tabs, local = {}, dogAnswers = true }) {
       },
       onUpdated: event("updated"), onActivated: event("activated"), onRemoved: event("removed"),
     },
-    windows: { get: async () => ({ width: 1200 }), getAll: async () => [{}], onRemoved: event("windowRemoved"), onCreated: event("windowCreated") },
+    windows: { get: async () => ({ width: 1200 }), getAll: async () => windows, onRemoved: event("windowRemoved"), onCreated: event("windowCreated") },
     alarms: { create() {}, clearAll: async () => {}, onAlarm: event("alarm") },
     action: { setBadgeText({ text }) { badge.text = text; }, setBadgeBackgroundColor() {} },
     offscreen: { hasDocument: async () => true, closeDocument: async () => {} },
+    notifications: { create: (_id, n) => notes.push(n.title) },
     scripting: { executeScript: async () => {} },
   };
   // Sicherungs-Timer werden nur notiert, damit der Testlauf nicht wartet.
@@ -49,7 +50,7 @@ function start({ tabs, local = {}, dogAnswers = true }) {
   });
   const fire = async (name, ...args) => { for (const f of events[name]) f(...args); await settle(); };
   const ask = async (msg) => { let answer; await fire("message", msg, {}, (a) => { answer = a; }); return answer; };
-  return { tabs, store, sent, created, timers, badge, fire, ask };
+  return { tabs, store, sent, created, timers, badge, notes, sounds, fire, ask };
 }
 const tab = (id, url, active = false) => ({ id, index: id - 1, windowId: 1, url, active, pinned: false, status: "complete" });
 
@@ -99,10 +100,10 @@ test("letzter Tab: vorher öffnet sich die Hinweisseite, GX Corner zählt nicht"
 
 test("Timer-Ende schaltet den Lernmodus aus", async () => {
   const now = Date.now();
-  const b = start({ tabs: [], local: { endsAt: now - 10, lastSeen: now - 1000 } });
+  const b = start({ tabs: [], local: { rounds: 1, endsAt: now - 10, lastSeen: now - 1000 } });
   await b.fire("alarm", { name: "end" });
   assert.equal(b.store.local.learning, false);
-  assert.ok(b.store.local.finished >= now);
+  assert.deepEqual([b.store.local.signal.kind, b.notes, b.sounds], ["done", ["Geschafft!"], ["done"]]);
 });
 
 test("mehrere gesperrte Tabs: jeder weitere bekommt mehr Zeit, alle werden gezählt", async () => {
@@ -129,4 +130,28 @@ test("Symbol zeigt AN oder ON je nach Sprache", async () => {
   b.store.local.lang = "de";
   await b.fire("changed", { lang: { newValue: "de" } }, "local");
   assert.equal(b.badge.text, "AN");
+});
+
+test("Pause: Signal kommt, gesperrte Seiten bleiben offen, danach geht es weiter", async () => {
+  const now = Date.now();
+  const b = start({ tabs: [tab(1, "https://blocked.test/", true)], local: { endsAt: now - 10, lastSeen: now - 1000 } });
+  await b.fire("alarm", { name: "end" });
+  assert.deepEqual([b.store.local.phase, b.store.local.learning, b.sounds, b.notes], ["break", true, ["break"], ["Zeit für eine Pause"]]);
+  await b.fire("updated", 1, { status: "complete" });
+  assert.deepEqual([b.sent, b.tabs.length], [[], 1]);
+
+  b.store.local.endsAt = Date.now() - 10;
+  await b.fire("alarm", { name: "end" });
+  assert.deepEqual([b.store.local.phase, b.store.local.round, b.sounds.at(-1)], ["learn", 2, "learn"]);
+  await b.fire("updated", 1, { status: "complete" });
+  assert.equal(b.sent[0].type, "catch");
+});
+
+test("Opera schließen: beim Lernen bellt er, in der Pause nicht", async () => {
+  for (const [phase, expected] of [["learn", ["bark"]], ["break", []]]) {
+    const b = start({ tabs: [], windows: [], local: { phase, endsAt: Date.now() + 60_000 } });
+    await b.fire("windowRemoved", 1);
+    assert.deepEqual(b.sounds, expected, phase);
+    assert.equal(b.store.local.closedEarly, phase === "learn");
+  }
 });

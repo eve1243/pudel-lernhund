@@ -87,6 +87,16 @@
     });
     d.brows = [83, 117].map(() => el(d.face, "path", { d: "M-7 0Q0 -4 7 0", fill: "none", stroke: C.line, "stroke-width": 3.4, "stroke-linecap": "round" }));
 
+    // Schlafzeichen für die Pause
+    d.zs = [[142, 34, 15], [156, 18, 20], [174, -2, 26]].map(([x, y, size]) => {
+      const z = el(root, "text", {
+        x, y, fill: C.light, stroke: C.line, "stroke-width": 3, "paint-order": "stroke",
+        "font-family": "system-ui, sans-serif", "font-weight": 800, "font-size": size, opacity: 0,
+      });
+      z.textContent = "z";
+      return z;
+    });
+
     // Vorderbeine liegen ganz vorne, damit sie sich über die Seite dehnen können
     d.arms = {};
     for (const side of ["left", "right"]) {

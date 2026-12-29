@@ -87,16 +87,21 @@
     rest();
   }
 
-  async function celebrate() {
-    S.busy = true; S.typing = 0; S.look = "user"; S.wag = 1; updateVisible();
-    phase("fertig"); S.message = S.lang === "de" ? "FERTIG" : "DONE!";
-    await wait(5000);
+  const SIGNALS = {
+    de: { break: "PAUSE", learn: "LERNEN", done: "FERTIG" },
+    en: { break: "BREAK", learn: "STUDY", done: "DONE!" },
+  };
+  async function announce(kind) {
+    S.busy = true; S.typing = 0; S.look = "user"; S.wag = kind === "learn" ? 0 : 1; updateVisible();
+    phase({ break: "pause", learn: "weiter", done: "fertig" }[kind]);
+    S.message = (SIGNALS[S.lang] || SIGNALS.en)[kind];
+    await wait(kind === "done" ? 5000 : 3500);
     rest();
   }
 
   function rest() {
     S.message = ""; S.frown = 0; S.wag = 0; S.mouthOpen = 0;
-    S.look = "laptop"; S.typing = 1; S.busy = false;
+    S.look = "laptop"; S.typing = S.resting ? 0 : 1; S.busy = false;
     phase("tippen"); updateVisible();
   }
 
@@ -152,13 +157,16 @@
     if (c.pos && !drag) S.pos = c.pos.newValue;
     if (c.lang) S.lang = c.lang.newValue;
     if (c.endsAt) S.endsAt = c.endsAt.newValue;
-    if (c.finished && document.visibilityState === "visible") queue = queue.then(celebrate);
+    if (c.phase) S.resting = c.phase.newValue === "break";
+    if (c.signal && document.visibilityState === "visible") {
+      queue = queue.then(() => announce(c.signal.newValue.kind));
+    }
     if (c.learning) { S.learning = !!c.learning.newValue; updateVisible(); }
   });
   chrome.runtime.onMessage.addListener((m, _sender, reply) => { handle(m); reply(true); });
 
-  chrome.storage.local.get({ learning: false, lang: navigator.language.slice(0, 2), endsAt: null, pos: S.pos }).then(async (s) => {
-    S.lang = s.lang; S.learning = s.learning; S.endsAt = s.endsAt; S.pos = s.pos;
+  chrome.storage.local.get({ learning: false, phase: "learn", lang: navigator.language.slice(0, 2), endsAt: null, pos: S.pos }).then(async (s) => {
+    S.lang = s.lang; S.learning = s.learning; S.resting = s.phase === "break"; S.endsAt = s.endsAt; S.pos = s.pos;
     phase("tippen"); updateVisible();
     handle(await send({ type: "hello" }));
   });

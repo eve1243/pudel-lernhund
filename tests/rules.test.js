@@ -2,8 +2,8 @@ const { test } = require("node:test"), assert = require("node:assert/strict");
 const { load } = require("./load.js");
 
 const get = load(["src/rules.js"]);
-const [isBlocked, normalizeSite, tabCenterX, timerAction, resumedEnd] =
-  ["isBlocked", "normalizeSite", "tabCenterX", "timerAction", "resumedEnd"].map(get);
+const [isBlocked, normalizeSite, tabCenterX, timerAction, resumedEnd, nextPhase, startSession, isBlocking] =
+  ["isBlocked", "normalizeSite", "tabCenterX", "timerAction", "resumedEnd", "nextPhase", "startSession", "isBlocking"].map(get);
 
 test("sperrt Domain, www und Unterseiten", () => {
   for (const url of ["https://youtube.com/", "https://www.youtube.com/watch?v=1", "http://m.youtube.com/"]) {
@@ -56,4 +56,27 @@ test("Timer: läuft, endet, macht nach einer Pause weiter", () => {
 test("Restzeit bleibt nach dem Schließen gleich", () => {
   assert.equal(resumedEnd({ endsAt: 10_000, lastSeen: 4_000 }, 50_000), 56_000);
   assert.equal(resumedEnd({ endsAt: 4_000, lastSeen: 10_000 }, 50_000), 51_000);
+});
+
+test("Lernen und Pause wechseln sich ab, nach der letzten Runde ist Schluss", () => {
+  const settings = { minutes: 25, breakMinutes: 5, rounds: 3 };
+  let s = { ...settings, ...startSession(settings, 0) }, now = 0;
+  const seen = [];
+  while (s.learning) {
+    const length = (s.endsAt - now) / 60000;
+    seen.push(`${s.phase} ${s.round} ${length} ${isBlocking(s) ? "zu" : "offen"}`);
+    now = s.endsAt;
+    const next = nextPhase(s, now);
+    s = { ...s, ...next.state };
+    seen.push(next.signal);
+  }
+  assert.deepEqual(seen, [
+    "learn 1 25 zu", "break", "break 1 5 offen", "learn",
+    "learn 2 25 zu", "break", "break 2 5 offen", "learn",
+    "learn 3 25 zu", "done",
+  ]);
+});
+
+test("eine Runde bedeutet: keine Pause", () => {
+  assert.equal(nextPhase({ phase: "learn", round: 1, rounds: 1, minutes: 25, breakMinutes: 5 }, 0).signal, "done");
 });

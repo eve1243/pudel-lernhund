@@ -15,7 +15,7 @@ Ein brauner Toy-Pudel sitzt mit seinem Laptop auf der Seite und lernt mit dir.
 | **Er schüttelt den Kopf** | **Er bellt, wenn du zu früh aufhörst** |
 | ![Der Pudel schaut dich an](docs/headshake.png) | ![Der Pudel bellt, auf dem Laptop steht WUFF!](docs/bark-de.png) |
 
-<img src="docs/popup-de.png" width="300" alt="Einstellungen mit Lernmodus, Lernzeit, gesperrten Seiten und Sprache">
+<img src="docs/popup-de.png" width="300" alt="Einstellungen mit Lernmodus, Lernzeit, Pausen, gesperrten Seiten und Sprache">
 
 ## Installieren
 
@@ -23,17 +23,29 @@ Ein brauner Toy-Pudel sitzt mit seinem Laptop auf der Seite und lernt mit dir.
 2. `opera://extensions` öffnen und den **Entwicklermodus** einschalten.
 3. **Entpackte Erweiterung laden** wählen und den entpackten Ordner auswählen.
 4. Auf der Seite, die sich öffnet, **Deutsch** oder **English** wählen.
-5. Auf das Pudel-Symbol klicken, Lernzeit einstellen und den **Lernmodus** einschalten.
+5. Auf das Pudel-Symbol klicken, Lernzeit und Pausen einstellen und den **Lernmodus** einschalten.
 
 ![Auswahl der Sprache nach dem Installieren](docs/welcome-de.png)
 
 Die Sprache lässt sich später im Fenster der Erweiterung ändern. Den Pudel kannst du mit der Maus verschieben.
 
-## Timer und Bellen
+## Lernen und Pausen
 
-Die Restzeit steht auf dem Laptop. Schließt du Opera vorher, bellt der Pudel.
-Meist reicht die Zeit beim Schließen nicht für den Ton, dann bellt er beim nächsten Start.
-Der Timer läuft mit der Restzeit weiter.
+Lernzeit, Pause und Runden stellst du in den Einstellungen ein. Voreingestellt sind 4 Runden mit
+25 Minuten Lernen und 5 Minuten Pause. Mit einer Runde gibt es keine Pause.
+
+![In der Pause schläft der Pudel, der Timer ist orange](docs/break.png)
+
+- **Beim Lernen** schließt der Pudel gesperrte Seiten. Die Restzeit steht grün auf dem Laptop.
+- **In der Pause** schläft er, und alle Seiten sind erlaubt. Die Restzeit ist orange.
+- **Bei jedem Wechsel** kommen ein Ton und eine Benachrichtigung, und der Pudel schaut dich an.
+- **Nach der Pause** hast du etwa 5 Sekunden, bevor er eine offene gesperrte Seite schließt.
+
+## Bellen
+
+Schließt du Opera während der Lernzeit, bellt der Pudel. Meist reicht die Zeit beim Schließen nicht
+für den Ton, dann bellt er beim nächsten Start. In der Pause bellt er nicht.
+Der Timer läuft jeweils mit der Restzeit weiter.
 
 ## Grenzen
 
@@ -60,3 +72,4 @@ docs/             Bilder für diese README
 
 `assets/sounds/bellen.ogg`: [„Barking of a dog“](https://commons.wikimedia.org/wiki/File:Barking_of_a_dog.ogg) von Amada44,
 Lizenz [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), Datei unverändert.
+Die Signaltöne berechnet die Erweiterung selbst.

@@ -18,7 +18,7 @@
 
   function animate(host, dog) {
     const S = {
-      learning: false, busy: false,
+      learning: false, resting: false, busy: false,
       pos: { right: 24, bottom: 8 },
       look: "laptop", eye: { x: 0, y: 5 },
       typing: 1, lid: 0.3, frown: 0, shake: 0,
@@ -81,7 +81,8 @@
       const o = origin();
       dog.root.setAttribute("transform", `translate(${o.x} ${o.y})`);
       if (!S.busy) {
-        S.look = watchingMouse() ? "mouse" : "laptop";
+        S.look = S.resting ? "nap" : watchingMouse() ? "mouse" : "laptop";
+        S.typing = S.resting ? 0 : 1;
         host.dataset.look = S.look;
       }
       const label = S.message || (S.endsAt ? formatTime(S.endsAt - Date.now()) : "--:--");
@@ -91,10 +92,11 @@
       S.eye.x = lerp(S.eye.x, g.x, 0.22); S.eye.y = lerp(S.eye.y, g.y, 0.22);
       S.lid = lerp(S.lid, S.look === "laptop" ? 0.18 : 0, 0.2);
       if (now > S.nextBlink + 150) S.nextBlink = now + 1800 + Math.random() * 3000;
-      const blink = now > S.nextBlink ? 0.1 : 1 - S.lid;
+      const nap = S.look === "nap";
+      const blink = nap || now > S.nextBlink ? 0.1 : 1 - S.lid;
 
-      const sh = S.shake, down = S.look === "laptop" ? 1 : 0;
-      const bob = Math.sin(now / 330) * 0.9 + down * 2;
+      const sh = S.shake, down = nap ? 2.5 : S.look === "laptop" ? 1 : 0;
+      const bob = Math.sin(now / (nap ? 900 : 330)) * (nap ? 1.8 : 0.9) + down * 2;
       dog.head.setAttribute("transform", `translate(${sh * 4 + S.eye.x * 0.5} ${bob}) rotate(${sh * 3 + S.eye.x * 0.8} 100 118)`);
       dog.face.setAttribute("transform", `translate(${sh * 11 + S.eye.x * 0.5} ${S.eye.y * 0.5})`);
       dog.top.setAttribute("transform", `translate(${-sh * 3} 0)`);
@@ -108,6 +110,11 @@
       });
       dog.brows.forEach((b, i) => b.setAttribute("transform", `translate(${i ? 117 : 83} ${61 + S.frown * 4}) rotate(${(i ? -1 : 1) * S.frown * 20})`));
       dog.mouth.setAttribute("d", `M100 99V104M91 ${lerp(105, 110, S.frown)}Q100 ${lerp(111, 103, S.frown)} 109 ${lerp(105, 110, S.frown)}`);
+
+      dog.zs.forEach((z, i) => {
+        z.setAttribute("opacity", nap ? clamp(Math.sin(now / 700 - i * 0.9) + 0.4, 0, 1) : 0);
+      });
+      dog.timer.setAttribute("fill", S.resting ? "#ffc56b" : "#8df0a8");
 
       dog.bark.setAttribute("ry", S.mouthOpen * 8);
       dog.bark.setAttribute("opacity", S.mouthOpen > 0.05 ? 1 : 0);
