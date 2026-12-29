@@ -41,7 +41,20 @@ Der Timer läuft mit der Restzeit weiter.
 - Die Lage des Tabs ist geschätzt, weil Browser sie nicht verraten.
 - Auf internen Seiten wie der Startseite erscheint der Pudel nicht.
 
+## Aufbau
+
+```text
+manifest.json     Einstieg für Opera
+src/background.js Blacklist, Timer, Tabs schließen
+src/dog.js        Zeichnung und Animation des Pudels
+src/i18n.js       deutsche und englische Texte
+src/pages/        Einstellungen, Sprachauswahl, Hinweisseite, Ton
+assets/           Symbole und Bellen
+_locales/         Name in der Erweiterungsliste
+docs/             Bilder für diese README
+```
+
 ## Ton
 
-`sounds/bellen.ogg`: [„Barking of a dog“](https://commons.wikimedia.org/wiki/File:Barking_of_a_dog.ogg) von Amada44,
+`assets/sounds/bellen.ogg`: [„Barking of a dog“](https://commons.wikimedia.org/wiki/File:Barking_of_a_dog.ogg) von Amada44,
 Lizenz [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), Datei unverändert.

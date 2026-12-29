@@ -41,7 +41,20 @@ The timer then continues with the time that was left.
 - The tab's position is an estimate, because browsers do not reveal it.
 - The poodle does not appear on internal pages such as the start page.
 
+## Structure
+
+```text
+manifest.json     entry point for Opera
+src/background.js blocked sites, timer, closing tabs
+src/dog.js        drawing and animation of the poodle
+src/i18n.js       German and English texts
+src/pages/        settings, language choice, notice page, sound
+assets/           icons and bark
+_locales/         name in the extension list
+docs/             images for this README
+```
+
 ## Sound
 
-`sounds/bellen.ogg`: ["Barking of a dog"](https://commons.wikimedia.org/wiki/File:Barking_of_a_dog.ogg) by Amada44,
+`assets/sounds/bellen.ogg`: ["Barking of a dog"](https://commons.wikimedia.org/wiki/File:Barking_of_a_dog.ogg) by Amada44,
 licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), file unchanged.

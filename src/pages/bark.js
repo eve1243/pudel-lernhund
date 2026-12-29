@@ -3,7 +3,7 @@ const START = 0.16, LENGTH = 2;
 
 async function play() {
   const ctx = new AudioContext();
-  const file = await fetch("sounds/bellen.ogg");
+  const file = await fetch("/assets/sounds/bellen.ogg");
   const source = ctx.createBufferSource();
   source.buffer = await ctx.decodeAudioData(await file.arrayBuffer());
   source.connect(ctx.destination);

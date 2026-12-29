@@ -7,6 +7,7 @@ const DEFAULTS = {
 const FALLBACK_MS = 6000;
 const inProgress = new Set();
 
+const page = (name) => chrome.runtime.getURL(`src/pages/${name}.html`);
 const getSettings = () => chrome.storage.local.get(DEFAULTS);
 
 function isBlocked(url, list) {
@@ -75,7 +76,7 @@ async function closeTab(tabId) {
     .filter((t) => !t.url?.startsWith("https://gxcorner.games"));
   // Der letzte Tab darf nicht einfach zu, sonst schließt sich das Fenster.
   if (siblings.length === 1) {
-    await chrome.tabs.create({ windowId: tab.windowId, url: "back.html", active: true });
+    await chrome.tabs.create({ windowId: tab.windowId, url: page("back"), active: true });
   }
   await chrome.tabs.remove(tabId).catch(() => {});
   await chrome.storage.local.set({ caught: s.caught + 1 });
@@ -165,7 +166,7 @@ let barkUntil = 0;
 async function playBark() {
   if (!(await chrome.offscreen.hasDocument())) {
     await chrome.offscreen.createDocument({
-      url: "bark.html", reasons: ["AUDIO_PLAYBACK"], justification: "Der Hund bellt.",
+      url: page("bark"), reasons: ["AUDIO_PLAYBACK"], justification: "Der Hund bellt.",
     });
   }
   const ok = await chrome.runtime.sendMessage({ type: "play-bark" });
@@ -224,11 +225,11 @@ chrome.runtime.onStartup.addListener(() => {
   setAlarms();
 });
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
-  if (reason === "install") chrome.tabs.create({ url: "welcome.html" });
+  if (reason === "install") chrome.tabs.create({ url: page("welcome") });
   updateBadge();
   setAlarms();
   // Schon offene Seiten bekommen den Hund ohne Neuladen.
   for (const t of await chrome.tabs.query({ url: ["http://*/*", "https://*/*"] })) {
-    chrome.scripting.executeScript({ target: { tabId: t.id }, files: ["dog.js"] }).catch(() => {});
+    chrome.scripting.executeScript({ target: { tabId: t.id }, files: ["src/dog.js"] }).catch(() => {});
   }
 });
