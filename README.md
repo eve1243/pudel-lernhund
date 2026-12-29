@@ -23,3 +23,8 @@ bellt er beim nächsten Start. Der Timer läuft dann mit der Restzeit weiter.
 - Erweiterungen können nicht über die Tableiste zeichnen. Die Pfote reicht bis zum oberen Seitenrand.
 - Die Lage des Tabs ist geschätzt, weil Browser sie nicht verraten.
 - Auf internen Seiten wie der Startseite erscheint der Pudel nicht.
+
+## Ton
+
+`sounds/bellen.ogg`: [„Barking of a dog“](https://commons.wikimedia.org/wiki/File:Barking_of_a_dog.ogg) von Amada44,
+Lizenz [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), Datei unverändert.

@@ -308,9 +308,9 @@
     for (let i = 0; i < 3; i++) {
       await tween(90, (t) => { S.mouthOpen = t; });
       await tween(200, (t) => { S.mouthOpen = 1 - t; });
-      await wait(160);
+      await wait(480); // Abstand der Beller in der Aufnahme
     }
-    await wait(700);
+    await wait(300);
     rest();
   }
 
