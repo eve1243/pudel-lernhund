@@ -2,8 +2,8 @@ const { test } = require("node:test"), assert = require("node:assert/strict");
 const { load } = require("./load.js");
 
 const get = load(["src/rules.js"]);
-const [isBlocked, normalizeSite, tabCenterX, timerAction, resumedEnd, nextPhase, startSession, isBlocking] =
-  ["isBlocked", "normalizeSite", "tabCenterX", "timerAction", "resumedEnd", "nextPhase", "startSession", "isBlocking"].map(get);
+const [isBlocked, normalizeSite, tabCenterX, timerAction, resumedEnd, nextPhase, startSession, isBlocking, stopState] =
+  ["isBlocked", "normalizeSite", "tabCenterX", "timerAction", "resumedEnd", "nextPhase", "startSession", "isBlocking", "stopState"].map(get);
 
 test("sperrt Domain, www und Unterseiten", () => {
   for (const url of ["https://youtube.com/", "https://www.youtube.com/watch?v=1", "http://m.youtube.com/"]) {
@@ -79,4 +79,13 @@ test("Lernen und Pause wechseln sich ab, nach der letzten Runde ist Schluss", ()
 
 test("eine Runde bedeutet: keine Pause", () => {
   assert.equal(nextPhase({ phase: "learn", round: 1, rounds: 1, minutes: 25, breakMinutes: 5 }, 0).signal, "done");
+});
+
+test("Ausschalten: erst warten, dann erlaubt, später verfällt die Anfrage", () => {
+  const stopAt = 100_000;
+  assert.equal(stopState(null, 0), "none");
+  assert.equal(stopState(stopAt, stopAt - 1), "waiting");
+  assert.equal(stopState(stopAt, stopAt), "ready");
+  assert.equal(stopState(stopAt, stopAt + 60_001), "none");
+  assert.equal(startSession({ minutes: 25 }, 0).stopAt, null);
 });

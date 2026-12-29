@@ -41,6 +41,15 @@ and 5 minutes break. With one round there is no break.
 - **At every change**, you get a sound and a notification, and the poodle looks at you.
 - **After a break**, you have about 5 seconds before it closes a blocked page that is still open.
 
+## No cheating
+
+Turn off study mode during study time and you have to wait 30 seconds, then confirm.
+The poodle shakes its head meanwhile. The request expires after another minute.
+Until the last round is over, you can add blocked sites but not remove them.
+During a break you can turn study mode off right away.
+
+<img src="docs/stop-en.png" width="300" alt="Confirmation with a countdown before turning off">
+
 ## Barking
 
 Close Opera during study time and the poodle barks. Opera usually closes too fast for the sound,

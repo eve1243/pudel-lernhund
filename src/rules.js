@@ -10,6 +10,8 @@ const DEFAULTS = {
   round: 1,
   endsAt: null,
   lastSeen: null,
+  // Ab wann der Lernmodus nach einem Klick auf "aus" wirklich ausgehen darf.
+  stopAt: null,
   blacklist: ["youtube.com", "youtu.be", "instagram.com", "tiktok.com", "netflix.com", "reddit.com"],
 };
 
@@ -58,7 +60,17 @@ const MINUTE = 60000;
 const isBlocking = (s) => s.learning && s.phase !== "break";
 
 function startSession({ minutes }, now) {
-  return { learning: true, phase: "learn", round: 1, endsAt: now + minutes * MINUTE, lastSeen: now };
+  return { learning: true, phase: "learn", round: 1, endsAt: now + minutes * MINUTE, lastSeen: now, stopAt: null };
+}
+
+// ---------- Schummelschutz ----------
+const STOP_WAIT_MS = 30000;
+// Danach verfällt die Anfrage, sonst könnte man sie auf Vorrat stellen.
+const STOP_VALID_MS = 60000;
+
+function stopState(stopAt, now) {
+  if (!stopAt || now > stopAt + STOP_VALID_MS) return "none";
+  return now < stopAt ? "waiting" : "ready";
 }
 
 // Was kommt, wenn die Zeit um ist? "signal" sagt, was der Hund meldet.

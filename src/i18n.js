@@ -3,6 +3,11 @@ const TEXT = {
     name: "Pudel-Lernhund",
     badge: "AN",
     breakMinutes: "Pause in Minuten",
+    stopWaiting: (s) => `Wirklich aufhören? Du kannst in ${s} s ausschalten.`,
+    stopReady: "Wirklich aufhören? Dein Pudel lernt gern weiter.",
+    keepGoing: "Weiterlernen",
+    stop: "Ausschalten",
+    locked: "Entfernen geht erst nach der letzten Runde.",
     rounds: "Runden",
     status: (s, time) => `Runde ${s.round} von ${s.rounds}: ${s.phase === "break" ? "Pause" : "Lernen"} bis ${time}`,
     signals: {
@@ -31,6 +36,11 @@ const TEXT = {
     name: "Study Poodle",
     badge: "ON",
     breakMinutes: "Break in minutes",
+    stopWaiting: (s) => `Really stop? You can turn it off in ${s} s.`,
+    stopReady: "Really stop? Your poodle would love to keep studying.",
+    keepGoing: "Keep studying",
+    stop: "Turn off",
+    locked: "You can remove sites after the last round.",
     rounds: "Rounds",
     status: (s, time) => `Round ${s.round} of ${s.rounds}: ${s.phase === "break" ? "break" : "studying"} until ${time}`,
     signals: {

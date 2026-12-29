@@ -59,6 +59,12 @@
   async function scold() {
     phase("zurueck");
     await tween(600, (t) => { S.reach = 1 - t; });
+    await shakeHead();
+  }
+
+  // Auch ohne Fang: wenn jemand den Lernmodus zu früh ausschalten will.
+  async function shakeHead() {
+    S.busy = true; S.typing = 0; updateVisible();
     phase("kopfschuetteln"); S.look = "user";
     await tween(350, (t) => { S.frown = t; });
     await tween(1700, (t) => { S.shake = Math.sin(t * Math.PI * 7) * Math.sin(t * Math.PI) ** 0.5; }, (t) => t);
@@ -158,6 +164,7 @@
     if (c.lang) S.lang = c.lang.newValue;
     if (c.endsAt) S.endsAt = c.endsAt.newValue;
     if (c.phase) S.resting = c.phase.newValue === "break";
+    if (c.stopAt?.newValue && document.visibilityState === "visible") queue = queue.then(shakeHead);
     if (c.signal && document.visibilityState === "visible") {
       queue = queue.then(() => announce(c.signal.newValue.kind));
     }

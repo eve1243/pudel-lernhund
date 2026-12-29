@@ -41,6 +41,15 @@ Lernzeit, Pause und Runden stellst du in den Einstellungen ein. Voreingestellt s
 - **Bei jedem Wechsel** kommen ein Ton und eine Benachrichtigung, und der Pudel schaut dich an.
 - **Nach der Pause** hast du etwa 5 Sekunden, bevor er eine offene gesperrte Seite schließt.
 
+## Schummelschutz
+
+Schaltest du den Lernmodus während der Lernzeit aus, musst du erst 30 Sekunden warten und dann bestätigen.
+Der Pudel schüttelt dabei den Kopf. Nach einer weiteren Minute verfällt die Anfrage.
+Gesperrte Seiten kannst du bis zur letzten Runde nur hinzufügen, nicht entfernen.
+In der Pause lässt sich der Lernmodus sofort ausschalten.
+
+<img src="docs/stop-de.png" width="300" alt="Rückfrage vor dem Ausschalten mit Countdown">
+
 ## Bellen
 
 Schließt du Opera während der Lernzeit, bellt der Pudel. Meist reicht die Zeit beim Schließen nicht
