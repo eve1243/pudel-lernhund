@@ -1,17 +1,4 @@
 const $ = (id) => document.getElementById(id);
-const DEFAULTS = {
-  learning: false, caught: 0, minutes: 25,
-  blacklist: ["youtube.com", "youtu.be", "instagram.com", "tiktok.com", "netflix.com", "reddit.com"],
-};
-
-function normalize(text) {
-  try {
-    const u = new URL(text.includes("://") ? text : "https://" + text);
-    const host = u.hostname.replace(/^www\./, "");
-    if (!host.includes(".")) return null;
-    return host + u.pathname.replace(/\/+$/, "");
-  } catch { return null; }
-}
 
 let t = TEXT.en;
 async function render() {
@@ -44,7 +31,7 @@ $("learning").onchange = (e) => {
 };
 $("form").onsubmit = async (e) => {
   e.preventDefault();
-  const site = normalize($("site").value.trim().toLowerCase());
+  const site = normalizeSite($("site").value.trim().toLowerCase());
   $("error").textContent = site ? "" : t.invalid;
   if (!site) return;
   const { blacklist } = await chrome.storage.local.get(DEFAULTS);

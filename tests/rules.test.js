@@ -1,0 +1,54 @@
+const { test } = require("node:test"), assert = require("node:assert/strict");
+const { load } = require("./load.js");
+
+const get = load(["src/rules.js"]);
+const [isBlocked, normalizeSite, tabCenterX, timerAction, resumedEnd] =
+  ["isBlocked", "normalizeSite", "tabCenterX", "timerAction", "resumedEnd"].map(get);
+
+test("sperrt Domain, www und Unterseiten", () => {
+  for (const url of ["https://youtube.com/", "https://www.youtube.com/watch?v=1", "http://m.youtube.com/"]) {
+    assert.equal(isBlocked(url, ["youtube.com"]), true, url);
+  }
+});
+
+test("lässt ähnliche und interne Adressen in Ruhe", () => {
+  for (const url of ["https://notyoutube.com/", "https://youtube.com.example.org/", "https://example.org/youtube.com", "opera://startpage", "", undefined]) {
+    assert.equal(isBlocked(url, ["youtube.com"]), false, String(url));
+  }
+});
+
+test("Eintrag mit Pfad sperrt nur diesen Bereich", () => {
+  const list = ["reddit.com/r/memes"];
+  assert.equal(isBlocked("https://www.reddit.com/r/memes", list), true);
+  assert.equal(isBlocked("https://www.reddit.com/r/memes/top", list), true);
+  assert.equal(isBlocked("https://www.reddit.com/r/memes2", list), false);
+  assert.equal(isBlocked("https://www.reddit.com/r/learn", list), false);
+});
+
+test("Eingaben werden zu Einträgen", () => {
+  assert.equal(normalizeSite("https://www.twitch.tv/"), "twitch.tv");
+  assert.equal(normalizeSite("twitch.tv/directory/"), "twitch.tv/directory");
+  assert.equal(normalizeSite("twitch"), null);
+  assert.equal(normalizeSite(""), null);
+});
+
+test("Lage des Tabs wächst mit der Nummer und bleibt im Fenster", () => {
+  const tabs = Array.from({ length: 20 }, (_, index) => ({ index, pinned: index === 0 }));
+  const xs = tabs.map((t) => tabCenterX(t, tabs, 1200));
+  assert.ok(xs.every((x, i) => i === 0 || x > xs[i - 1]));
+  assert.ok(xs[0] > 0 && xs.at(-1) < 1200);
+});
+
+test("Timer: läuft, endet, macht nach einer Pause weiter", () => {
+  const now = 1_000_000, on = { learning: true, endsAt: now + 60_000, lastSeen: now - 30_000 };
+  assert.equal(timerAction(on, now), "beat");
+  assert.equal(timerAction(on, on.endsAt), "finish");
+  assert.equal(timerAction({ ...on, lastSeen: now - 600_000 }, now), "resume");
+  assert.equal(timerAction({ ...on, learning: false }, now), "none");
+  assert.equal(timerAction({ learning: true }, now), "none");
+});
+
+test("Restzeit bleibt nach dem Schließen gleich", () => {
+  assert.equal(resumedEnd({ endsAt: 10_000, lastSeen: 4_000 }, 50_000), 56_000);
+  assert.equal(resumedEnd({ endsAt: 4_000, lastSeen: 10_000 }, 50_000), 51_000);
+});

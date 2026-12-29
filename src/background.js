@@ -1,41 +1,19 @@
-const DEFAULTS = {
-  learning: false,
-  caught: 0,
-  blacklist: ["youtube.com", "youtu.be", "instagram.com", "tiktok.com", "netflix.com", "reddit.com"],
-};
+importScripts("rules.js");
+
 // Schließt den Tab auch dann, wenn der Hund nicht antwortet.
 const FALLBACK_MS = 6000;
 const inProgress = new Set();
+const DOG_FILES = chrome.runtime.getManifest().content_scripts[0].js;
 
 const page = (name) => chrome.runtime.getURL(`src/pages/${name}.html`);
 const getSettings = () => chrome.storage.local.get(DEFAULTS);
 
-function isBlocked(url, list) {
-  let u;
-  try { u = new URL(url); } catch { return false; }
-  if (!/^https?:$/.test(u.protocol)) return false;
-  const host = u.hostname.replace(/^www\./, "");
-  return list.some((entry) => {
-    const [domain, ...rest] = entry.split("/");
-    if (host !== domain && !host.endsWith("." + domain)) return false;
-    const path = "/" + rest.join("/");
-    return path === "/" || u.pathname === path || u.pathname.startsWith(path + "/");
-  });
-}
-
-// Browser verraten nicht, wo ein Tab liegt. Das hier ist eine Schätzung
-// aus Fensterbreite, Tab-Nummer und Anzahl der Tabs (in Bildschirm-Pixeln).
 async function estimateTabX(tab) {
   const [win, tabs] = await Promise.all([
     chrome.windows.get(tab.windowId),
     chrome.tabs.query({ windowId: tab.windowId }),
   ]);
-  const LEFT = 50, RIGHT = 190, PINNED = 42, MAX = 240;
-  const pinned = tabs.filter((t) => t.pinned).length;
-  const normal = Math.max(1, tabs.length - pinned);
-  const width = Math.min(MAX, (win.width - LEFT - RIGHT - pinned * PINNED) / normal);
-  if (tab.pinned) return LEFT + (tab.index + 0.5) * PINNED;
-  return LEFT + pinned * PINNED + (tab.index - pinned + 0.5) * width;
+  return tabCenterX(tab, tabs, win.width);
 }
 
 async function check(tabId) {
@@ -125,8 +103,6 @@ chrome.tabs.onActivated.addListener(async ({ tabId }) => {
 chrome.tabs.onRemoved.addListener((tabId) => inProgress.delete(tabId));
 
 // ---------- Timer ----------
-const PAUSE_MS = 120000;
-
 async function setAlarms() {
   const { learning, endsAt } = await chrome.storage.local.get(["learning", "endsAt"]);
   await chrome.alarms.clearAll();
@@ -142,22 +118,18 @@ function resume() {
     const { learning, endsAt, lastSeen } = await chrome.storage.local.get(["learning", "endsAt", "lastSeen"]);
     const now = Date.now();
     if (learning && endsAt && lastSeen) {
-      await chrome.storage.local.set({ endsAt: now + Math.max(1000, endsAt - lastSeen), lastSeen: now });
+      await chrome.storage.local.set({ endsAt: resumedEnd({ endsAt, lastSeen }, now), lastSeen: now });
     }
   })().finally(() => { resuming = null; });
   return resuming;
 }
 
-chrome.alarms.onAlarm.addListener(async (alarm) => {
-  const { learning, endsAt, lastSeen } = await chrome.storage.local.get(["learning", "endsAt", "lastSeen"]);
+chrome.alarms.onAlarm.addListener(async () => {
   const now = Date.now();
-  if (!learning || !endsAt) return;
-  if (lastSeen && now - lastSeen > PAUSE_MS) return resume();
-  if (now >= endsAt - 500) {
-    await chrome.storage.local.set({ learning: false, endsAt: null, finished: now });
-  } else {
-    await chrome.storage.local.set({ lastSeen: now });
-  }
+  const action = timerAction(await chrome.storage.local.get(["learning", "endsAt", "lastSeen"]), now);
+  if (action === "resume") await resume();
+  if (action === "finish") await chrome.storage.local.set({ learning: false, endsAt: null, finished: now });
+  if (action === "beat") await chrome.storage.local.set({ lastSeen: now });
 });
 
 // ---------- Bellen, wenn der Browser zu früh zugeht ----------
@@ -230,6 +202,6 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   setAlarms();
   // Schon offene Seiten bekommen den Hund ohne Neuladen.
   for (const t of await chrome.tabs.query({ url: ["http://*/*", "https://*/*"] })) {
-    chrome.scripting.executeScript({ target: { tabId: t.id }, files: ["src/dog.js"] }).catch(() => {});
+    chrome.scripting.executeScript({ target: { tabId: t.id }, files: DOG_FILES }).catch(() => {});
   }
 });

@@ -1,0 +1,5 @@
+{
+  "name": "pudel-lernhund",
+  "private": true,
+  "scripts": { "test": "node --test" }
+}

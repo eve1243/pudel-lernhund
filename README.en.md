@@ -45,11 +45,13 @@ The timer then continues with the time that was left.
 
 ```text
 manifest.json     entry point for Opera
-src/background.js blocked sites, timer, closing tabs
-src/dog.js        drawing and animation of the poodle
+src/background.js closing tabs, timer, barking
+src/rules.js      rules for blocked sites and timer
+src/dog/          drawing, animation and behavior of the poodle
 src/i18n.js       German and English texts
 src/pages/        settings, language choice, notice page, sound
 assets/           icons and bark
+tests/            tests (npm test, needs only Node.js)
 _locales/         name in the extension list
 docs/             images for this README
 ```

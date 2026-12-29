@@ -45,11 +45,13 @@ Der Timer läuft mit der Restzeit weiter.
 
 ```text
 manifest.json     Einstieg für Opera
-src/background.js Blacklist, Timer, Tabs schließen
-src/dog.js        Zeichnung und Animation des Pudels
+src/background.js Tabs schließen, Timer, Bellen
+src/rules.js      Regeln für Blacklist und Timer
+src/dog/          Zeichnung, Animation und Verhalten des Pudels
 src/i18n.js       deutsche und englische Texte
 src/pages/        Einstellungen, Sprachauswahl, Hinweisseite, Ton
 assets/           Symbole und Bellen
+tests/            Tests (npm test, braucht nur Node.js)
 _locales/         Name in der Erweiterungsliste
 docs/             Bilder für diese README
 ```
