@@ -1,26 +1,43 @@
 # Pudel-Lernhund
 
-Opera-Erweiterung: Ein brauner Cartoon-Toy-Pudel sitzt mit Laptop auf der Seite und tippt.
-Öffnest du im Lernmodus eine gesperrte Seite, schaut er zur Maus, streckt die nähere Pfote
-zum Tab, schließt ihn, schüttelt den Kopf und tippt weiter.
+**Deutsch** | [English](README.en.md)
+
+Ein brauner Toy-Pudel sitzt mit seinem Laptop auf der Seite und lernt mit dir.
+Öffnest du im Lernmodus eine gesperrte Seite, schließt er den Tab. Für Opera und Opera GX.
+
+![Der Pudel streckt die Pfote zum Tab, schüttelt den Kopf und tippt weiter](docs/demo.gif)
+
+## So sieht es aus
+
+| Er tippt, der Timer läuft | Er greift nach dem Tab |
+| --- | --- |
+| ![Der Pudel tippt auf dem Laptop](docs/typing.png) | ![Die Pfote reicht bis zum oberen Rand](docs/reach.png) |
+| **Er schüttelt den Kopf** | **Er bellt, wenn du zu früh aufhörst** |
+| ![Der Pudel schaut dich an](docs/headshake.png) | ![Der Pudel bellt, auf dem Laptop steht WUFF!](docs/bark-de.png) |
+
+<img src="docs/popup-de.png" width="300" alt="Einstellungen mit Lernmodus, Lernzeit, gesperrten Seiten und Sprache">
 
 ## Installieren
 
-1. `opera://extensions` öffnen und den **Entwicklermodus** einschalten.
-2. **Entpackte Erweiterung laden** wählen und diesen Ordner auswählen.
-3. Auf das Pudel-Symbol klicken und den **Lernmodus** einschalten.
+1. Dieses Repository über **Code > Download ZIP** herunterladen und entpacken.
+2. `opera://extensions` öffnen und den **Entwicklermodus** einschalten.
+3. **Entpackte Erweiterung laden** wählen und den entpackten Ordner auswählen.
+4. Auf der Seite, die sich öffnet, **Deutsch** oder **English** wählen.
+5. Auf das Pudel-Symbol klicken, Lernzeit einstellen und den **Lernmodus** einschalten.
 
-Gesperrte Seiten lassen sich im selben Fenster ändern. Den Pudel kannst du mit der Maus verschieben.
+![Auswahl der Sprache nach dem Installieren](docs/welcome-de.png)
+
+Die Sprache lässt sich später im Fenster der Erweiterung ändern. Den Pudel kannst du mit der Maus verschieben.
 
 ## Timer und Bellen
 
-Die Lernzeit stellst du im Fenster der Erweiterung ein, der Rest steht auf dem Laptop.
-Schließt du Opera vorher, bellt der Pudel. Reicht die Zeit beim Schließen nicht für den Ton,
-bellt er beim nächsten Start. Der Timer läuft dann mit der Restzeit weiter.
+Die Restzeit steht auf dem Laptop. Schließt du Opera vorher, bellt der Pudel.
+Meist reicht die Zeit beim Schließen nicht für den Ton, dann bellt er beim nächsten Start.
+Der Timer läuft mit der Restzeit weiter.
 
 ## Grenzen
 
-- Erweiterungen können nicht über die Tableiste zeichnen. Die Pfote reicht bis zum oberen Seitenrand.
+- Die Pfote reicht bis zum oberen Seitenrand, weil Erweiterungen nicht über die Tableiste zeichnen können.
 - Die Lage des Tabs ist geschätzt, weil Browser sie nicht verraten.
 - Auf internen Seiten wie der Startseite erscheint der Pudel nicht.
 

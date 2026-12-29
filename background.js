@@ -223,7 +223,8 @@ chrome.runtime.onStartup.addListener(() => {
   updateBadge();
   setAlarms();
 });
-chrome.runtime.onInstalled.addListener(async () => {
+chrome.runtime.onInstalled.addListener(async ({ reason }) => {
+  if (reason === "install") chrome.tabs.create({ url: "welcome.html" });
   updateBadge();
   setAlarms();
   // Schon offene Seiten bekommen den Hund ohne Neuladen.

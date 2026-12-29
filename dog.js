@@ -133,7 +133,7 @@
     typing: 1, lid: 0.3, frown: 0, shake: 0,
     side: "left", reach: 0, press: 0, target: { x: 0, y: 0 },
     mouse: null, nextBlink: 2000,
-    endsAt: null, message: "", mouthOpen: 0, wag: 0, leftTop: 0,
+    lang: "en", endsAt: null, message: "", mouthOpen: 0, wag: 0, leftTop: 0,
   };
   const origin = () => ({
     x: clamp(innerWidth - W - S.pos.right, 0, Math.max(0, innerWidth - W)),
@@ -304,7 +304,7 @@
 
   async function bark() {
     S.busy = true; S.typing = 0; S.look = "user"; updateVisible();
-    phase("bellen"); S.message = "WUFF!"; S.frown = 1;
+    phase("bellen"); S.message = S.lang === "de" ? "WUFF!" : "WOOF!"; S.frown = 1;
     for (let i = 0; i < 3; i++) {
       await tween(90, (t) => { S.mouthOpen = t; });
       await tween(200, (t) => { S.mouthOpen = 1 - t; });
@@ -316,7 +316,7 @@
 
   async function celebrate() {
     S.busy = true; S.typing = 0; S.look = "user"; S.wag = 1; updateVisible();
-    phase("fertig"); S.message = "FERTIG";
+    phase("fertig"); S.message = S.lang === "de" ? "FERTIG" : "DONE!";
     await wait(5000);
     rest();
   }
@@ -377,14 +377,15 @@
   chrome.storage.onChanged.addListener((c, area) => {
     if (area !== "local") return;
     if (c.pos && !drag) S.pos = c.pos.newValue;
+    if (c.lang) S.lang = c.lang.newValue;
     if (c.endsAt) S.endsAt = c.endsAt.newValue;
     if (c.finished && document.visibilityState === "visible") queue = queue.then(celebrate);
     if (c.learning) { S.learning = !!c.learning.newValue; updateVisible(); }
   });
   chrome.runtime.onMessage.addListener((m, _sender, reply) => { handle(m); reply(true); });
 
-  chrome.storage.local.get({ learning: false, endsAt: null, pos: S.pos }).then(async (s) => {
-    S.learning = s.learning; S.endsAt = s.endsAt; S.pos = s.pos;
+  chrome.storage.local.get({ learning: false, lang: navigator.language.slice(0, 2), endsAt: null, pos: S.pos }).then(async (s) => {
+    S.lang = s.lang; S.learning = s.learning; S.endsAt = s.endsAt; S.pos = s.pos;
     phase("tippen"); updateVisible();
     handle(await send({ type: "hello" }));
   });

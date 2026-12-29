@@ -13,17 +13,21 @@ function normalize(text) {
   } catch { return null; }
 }
 
+let t = TEXT.en;
 async function render() {
   const s = await chrome.storage.local.get(DEFAULTS);
+  const lang = await getLang();
+  t = translate(lang);
+  $("lang").value = lang;
   $("learning").checked = s.learning;
   $("minutes").value = s.minutes;
   $("minutes").disabled = s.learning;
-  $("count").textContent = s.caught === 1 ? "1 Ablenkung geschlossen" : `${s.caught} Ablenkungen geschlossen`;
+  $("count").textContent = t.count(s.caught);
   $("list").replaceChildren(...s.blacklist.map((site) => {
     const li = document.createElement("li"), b = document.createElement("button");
     li.textContent = site;
-    b.textContent = "Entfernen";
-    b.setAttribute("aria-label", `${site} entfernen`);
+    b.textContent = t.remove;
+    b.setAttribute("aria-label", `${t.remove}: ${site}`);
     b.onclick = () => chrome.storage.local.set({ blacklist: s.blacklist.filter((x) => x !== site) });
     li.append(b);
     return li;
@@ -41,11 +45,12 @@ $("learning").onchange = (e) => {
 $("form").onsubmit = async (e) => {
   e.preventDefault();
   const site = normalize($("site").value.trim().toLowerCase());
-  $("error").textContent = site ? "" : "Das ist keine gültige Adresse.";
+  $("error").textContent = site ? "" : t.invalid;
   if (!site) return;
   const { blacklist } = await chrome.storage.local.get(DEFAULTS);
   if (!blacklist.includes(site)) await chrome.storage.local.set({ blacklist: [...blacklist, site] });
   $("site").value = "";
 };
+$("lang").onchange = (e) => chrome.storage.local.set({ lang: e.target.value });
 chrome.storage.onChanged.addListener(render);
 render();
